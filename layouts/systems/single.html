@@ -1,0 +1,29 @@
+{{ define "main" }}
+{{- $allGuides := (where .Site.RegularPages "Section" "systems").ByTitle -}}
+{{- $platMatch := .Params.platform_match | default .Title -}}
+{{- $platTerm := index .Site.Taxonomies.platforms ($platMatch | urlize) -}}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <a href="{{ "systems/" | relURL }}">Systems</a>
+  <span>/</span>
+  <span>{{ .Title }}</span>
+</nav>
+
+<div class="pill-strip">
+  {{- range $allGuides }}
+  <a class="pill {{ if eq .RelPermalink $.RelPermalink }}active{{ end }}" href="{{ .RelPermalink }}">{{ .Title }}</a>
+  {{- end }}
+</div>
+
+<div class="panel">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+    <h1 style="margin:0;font-size:28px;">{{ .Title }}</h1>
+    {{- if $platTerm }}
+    <a class="pill active" href="{{ printf "platforms/%s/" ($platMatch | urlize) | relURL }}">Browse {{ len $platTerm }} {{ $platMatch }} games →</a>
+    {{- end }}
+  </div>
+  {{ .Content }}
+</div>
+{{ end }}

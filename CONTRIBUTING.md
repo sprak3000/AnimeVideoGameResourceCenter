@@ -34,7 +34,7 @@ A well written pull request is a huge piece of the success of any open source pr
 time to think out the request and document/comment well. A good pull request should be the smallest successful
 feature, akin to the [INVEST](http://en.wikipedia.org/wiki/INVEST_(mnemonic)) mnemonic used in scrum.
 
-Make sure if you have a related issue / feature request for your Pull Request and note in the PulL Request description.
+Make sure if you have a related issue / feature request for your Pull Request and note in the Pull Request description.
 Most of the time as long as you are following the project vision, I'll welcome additions.
 
 Also, make sure your pull request is built with a compilation of great
@@ -49,11 +49,11 @@ Adhering to the following this process is the best way to get your work included
 
    ```bash
    # Clone your fork of the repo into the current directory
-   git clone https://github.com/<your-username>/AnimeNewsNetworkDataAPI
+   git clone https://github.com/<your-username>/AnimeVideoGameResourceCenter
    # Navigate to the newly cloned directory
-   cd AnimeNewsNetworkDataAPI
+   cd AnimeVideoGameResourceCenter
    # Assign the original repo to a remote called "upstream"
-   git remote add upstream https://github.com/sprak3000/AnimeNewsNetworkDataAPI
+   git remote add upstream https://github.com/sprak3000/AnimeVideoGameResourceCenter
    ```
 
 2. If you cloned a while ago, get the latest changes from upstream:

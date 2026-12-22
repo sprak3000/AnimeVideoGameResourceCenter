@@ -1,0 +1,111 @@
+{{ define "main" }}
+{{- $allGames := where .Site.RegularPages "Section" "games" -}}
+{{- $rawGames := where $allGames "Params.series_slug" .Slug -}}
+{{- $orderMap := .Site.Data.system_order -}}
+
+{{- /* Build sortable list of systems present in this series */ -}}
+{{- $sysEntries := slice -}}
+{{- $seenSys := slice -}}
+{{- range $rawGames -}}
+  {{- $sys := .Params.system | default "Other" -}}
+  {{- if not (in $seenSys $sys) -}}
+    {{- $seenSys = $seenSys | append $sys -}}
+    {{- $ord := index $orderMap $sys | default 999999 -}}
+    {{- $sysEntries = $sysEntries | append (dict "name" $sys "order" $ord) -}}
+  {{- end -}}
+{{- end -}}
+{{- $sortedSystems := sort $sysEntries "order" "asc" -}}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <a href="{{ "series/" | relURL }}">Series</a>
+  <span>/</span>
+  <span>{{ .Title }}</span>
+</nav>
+
+<div class="series-banner {{ if not .Params.image }}no-art{{ end }}">
+  <div class="series-banner-text">
+    <span class="cart-tag cart-tag-inline">SERIES SHELF · {{ len $rawGames }} {{ if eq (len $rawGames) 1 }}TITLE{{ else }}TITLES{{ end }}</span>
+    <h1>{{ .Title }}</h1>
+    {{- with .Params.links }}
+    <div class="series-meta-group">
+      <div class="series-meta-label">Useful Links</div>
+      <div class="external-links">
+        {{- range . }}
+        <a class="pill" target="_blank" rel="noopener" href="{{ .url }}">{{ .label }} ↗</a>
+        {{- end }}
+      </div>
+    </div>
+    {{- end }}
+    {{- if gt (len $sortedSystems) 1 }}
+    <div class="series-meta-group">
+      <div class="series-meta-label">Filter by System</div>
+      <div class="pill-strip" role="group" aria-label="Filter games by system">
+        <button type="button" class="pill active" aria-pressed="true" onclick="filterSeriesGames('', this)">All ({{ len $rawGames }})</button>
+        {{- range $s := $sortedSystems }}
+          {{- $cnt := len (where $rawGames "Params.system" $s.name) -}}
+          <button type="button" class="pill" aria-pressed="false" onclick="filterSeriesGames('{{ $s.name }}', this)">{{ $s.name }} ({{ $cnt }})</button>
+        {{- end }}
+      </div>
+    </div>
+    {{- end }}
+  </div>
+  {{- with .Params.image }}
+  <div class="series-banner-art">
+    <img src="{{ . | relURL }}" alt="{{ $.Title }}" />
+  </div>
+  {{- end }}
+</div>
+
+{{- range $s := $sortedSystems }}
+  {{- $sysGames := where $rawGames "Params.system" $s.name -}}
+  {{- $keyed := slice -}}
+  {{- range $sysGames -}}
+    {{- $yr := .Params.year | default 9999 -}}
+    {{- $key := printf "%04d|%s" $yr (lower .Title) -}}
+    {{- $keyed = $keyed | append (dict "key" $key "page" .) -}}
+  {{- end -}}
+  <section class="series-sys-section" data-sys="{{ $s.name }}">
+    <div class="section-heading">
+      <h2><span class="cart-tag cart-tag-inline cart-tag-heading">{{ $s.name }} · {{ len $sysGames }}</span></h2>
+    </div>
+    <div class="gallery-grid">
+      {{- range sort $keyed "key" "asc" }}
+        {{- $g := .page -}}
+        <a class="tile" href="{{ $g.RelPermalink }}">
+          <div class="tile-media">
+            {{- with $g.Params.year }}<span class="cart-tag">{{ . }}</span>{{ end }}
+            {{- if $g.Params.screenshot }}
+              <img class="screen px" src="{{ $g.Params.screenshot | relURL }}" alt="{{ $g.Title }}" loading="lazy" />
+            {{- else }}
+              <span class="tile-placeholder">No Screenshot</span>
+            {{- end }}
+          </div>
+          <div class="tile-body">
+            <div class="tile-title">{{ $g.Title }}</div>
+            <div class="tile-sub">
+              <span>{{ with $g.Params.companies }}{{ index . 0 }}{{ end }}</span>
+              <span>{{ with $g.Params.genres }}{{ index . 0 }}{{ end }}</span>
+            </div>
+          </div>
+        </a>
+      {{- end }}
+    </div>
+  </section>
+{{- end }}
+
+<script>
+  function filterSeriesGames(sys, btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(function (p) {
+      p.classList.remove('active');
+      p.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    document.querySelectorAll('.series-sys-section').forEach(function (sec) {
+      sec.style.display = (!sys || sec.getAttribute('data-sys') === sys) ? 'block' : 'none';
+    });
+  }
+</script>
+{{ end }}

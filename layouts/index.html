@@ -1,0 +1,168 @@
+{{ define "main" }}
+{{- $allGames := where .Site.RegularPages "Section" "games" -}}
+{{- $allSeries := where .Site.RegularPages "Section" "series" -}}
+
+{{- $seriesPool := slice -}}
+{{- range $allSeries -}}
+  {{- $sg := where $allGames "Params.series_slug" .Slug -}}
+  {{- $img := "" -}}
+  {{- $isCover := false -}}
+  {{- if .Params.image -}}
+    {{- $img = .Params.image | relURL -}}
+    {{- $isCover = true -}}
+  {{- else -}}
+    {{- $firstShot := index (where $sg "Params.screenshot" "!=" nil) 0 -}}
+    {{- if $firstShot -}}
+      {{- $img = $firstShot.Params.screenshot | relURL -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $seriesPool = $seriesPool | append (dict "title" .Title "url" .RelPermalink "count" (len $sg) "img" $img "cover" $isCover) -}}
+{{- end -}}
+
+{{- $gamesPool := slice -}}
+{{- range where $allGames "Params.screenshot" "!=" nil -}}
+  {{- $gamesPool = $gamesPool | append (dict "title" .Title "url" .RelPermalink "img" (.Params.screenshot | relURL) "series" (.Params.series | default "") "system" (.Params.system | default "") "year" (.Params.year | default "")) -}}
+{{- end -}}
+
+<div class="section-heading" style="margin-top:0;">
+  <h2>From the Archive</h2>
+</div>
+
+<div class="carousel-stage">
+  <button type="button" class="carousel-btn carousel-arrow carousel-prev" onclick="scrollCarousel('home-track', -1)" aria-label="Previous">‹</button>
+  <div class="carousel-track" id="home-track"></div>
+  <button type="button" class="carousel-btn carousel-arrow carousel-next" onclick="scrollCarousel('home-track', 1)" aria-label="Next">›</button>
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <h2>Updates</h2>
+    <ul class="timeline">
+      <li><span class="timeline-date">2026 Dec 21</span><span>Updated the site design.</span></li>
+      <li><span class="timeline-date">2002 Aug 13</span><span>Added new <em>Lupin</em> GameCube game.</span></li>
+      <li><span class="timeline-date">2002 Feb 26</span><span>Added new <em>Gundam</em> arcade game. Eliminated the drop-down menus in favor of Table of Contents pages.</span></li>
+      <li><span class="timeline-date">2002 Feb 25</span><span>Added <em>Lupin the 3rd The Typing</em>, <em>Ultraman</em> arcade, <em>Macross</em> arcade, <em>Macross II</em> arcade, <em>Gundam</em> arcade, <em>Sailor Moon</em> arcade, and <em>Ashita no Joe</em> to the list.</span></li>
+      <li><span class="timeline-date">2001 Oct 06</span><span>Added <em>Lupin 3rd The Shooting</em> to the list.</span></li>
+      <li><span class="timeline-date">2001 Aug 21</span><span>Added <em>Slayers Wonderho</em> (Wonderful?) to the list.</span></li>
+      <li><span class="timeline-date">2001 Mar 01</span><span>Complete site redesign after two years!</span></li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Other Video Game Sites</h2>
+    <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;">
+      <li><a target="_blank" rel="noopener" href="http://web.archive.org/web/20041009133731/http://www.rahul.net/arromdee/Anime-games">Ken Arromdee's Anime Video Game List</a></li>
+      <li><a target="_blank" rel="noopener" href="http://stevethefish.net/superfamicom/">The Anime Super Famicom Web Resource Center</a></li>
+      <li><a target="_blank" rel="noopener" href="http://web.archive.org/web/20010802021927/http://www.aiai.com/~freddy/animepsx/">Anime Playstation</a></li>
+      <li><a target="_blank" rel="noopener" href="http://web.archive.org/web/19991007124913/http://www.compusmart.ab.ca/dhc/kaiju/">Gorzilla's Kaiju Datapedia</a></li>
+      <li><a target="_blank" rel="noopener" href="http://dbz.superpope.com/dbzgames.html">dbz.superpope.com</a></li>
+      <li><a target="_blank" rel="noopener" href="https://gamefaqs.gamespot.com/">GameFAQs</a></li>
+      <li><a target="_blank" rel="noopener" href="http://atarihq.com/tsr/">tsr's NES Archive</a></li>
+      <li><a target="_blank" rel="noopener" href="http://agscc.fortunecity.ws/">Asian Game Shark Code Centre</a></li>
+      <li><a target="_blank" rel="noopener" href="http://web.archive.org/web/20081212235211/http://assembler.roarvgm.com/">ASSEMbler - Home of the Obscure</a></li>
+    </ul>
+  </div>
+</div>
+
+<script id="home-carousel-data" type="application/json">{{ dict "series" $seriesPool "games" $gamesPool | jsonify | safeJS }}</script>
+<script>
+  function normalizeCarousel(track) {
+    var setWidth = track && track._setWidth;
+    if (!setWidth) return;
+    if (track.scrollLeft < setWidth * 0.5) {
+      track.scrollLeft += setWidth;
+    } else if (track.scrollLeft >= setWidth * 1.5) {
+      track.scrollLeft -= setWidth;
+    }
+  }
+
+  function scrollCarousel(id, dir) {
+    var track = document.getElementById(id);
+    if (!track) return;
+    normalizeCarousel(track);
+    var step = Math.max(280, Math.floor(track.clientWidth * 0.85));
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
+
+  (function () {
+    var el = document.getElementById('home-carousel-data');
+    if (!el) return;
+    var data = JSON.parse(el.textContent);
+
+    function pickRandom(arr, n) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+      }
+      return copy.slice(0, n);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    var track = document.getElementById('home-track');
+    if (track) {
+      var mixed = []
+        .concat(pickRandom(data.series || [], 8).map(function (s) { return { kind: 'series', item: s }; }))
+        .concat(pickRandom(data.games || [], 8).map(function (g) { return { kind: 'game', item: g }; }));
+      mixed = pickRandom(mixed, mixed.length);
+
+      function renderCard(entry, isClone) {
+        var cloneAttrs = isClone ? ' aria-hidden="true" tabindex="-1"' : '';
+        if (entry.kind === 'series') {
+          var s = entry.item;
+          var media = s.img
+            ? '<img class="' + (s.cover ? 'cover' : 'screen px') + '" src="' + esc(s.img) + '" alt="' + (isClone ? '' : esc(s.title)) + '" loading="lazy" />'
+            : '<span class="tile-placeholder">' + esc(s.title) + '</span>';
+          var label = s.count + ' ' + (s.count === 1 ? 'GAME' : 'GAMES');
+          return '<a class="tile carousel-card" href="' + esc(s.url) + '"' + cloneAttrs + '>'
+            + '<div class="tile-media">' + media + '</div>'
+            + '<div class="tile-body">'
+            + '<div class="tile-title-row"><span class="tile-title">' + esc(s.title) + '</span><span class="cart-tag cart-tag-inline">' + label + '</span></div>'
+            + '<div class="tile-sub tile-sub-end"><span>Series →</span></div>'
+            + '</div></a>';
+        }
+        var g = entry.item;
+        var tags = '';
+        if (g.series) tags += '<span class="cart-tag cart-tag-inline">' + esc(g.series) + '</span>';
+        if (g.system) tags += '<span class="cart-tag cart-tag-inline">' + esc(g.system) + '</span>';
+        if (g.year) tags += '<span class="cart-tag cart-tag-inline">' + esc(g.year) + '</span>';
+        return '<a class="tile carousel-card" href="' + esc(g.url) + '"' + cloneAttrs + '>'
+          + '<div class="tile-media"><img class="screen px" src="' + esc(g.img) + '" alt="' + (isClone ? '' : esc(g.title)) + '" loading="lazy" /></div>'
+          + '<div class="tile-body">'
+          + '<div class="tile-title">' + esc(g.title) + '</div>'
+          + '<div class="tile-tags">' + tags + '</div>'
+          + '</div></a>';
+      }
+
+      var n = mixed.length;
+      track.innerHTML =
+        mixed.map(function (e) { return renderCard(e, true); }).join('') +
+        mixed.map(function (e) { return renderCard(e, false); }).join('') +
+        mixed.map(function (e) { return renderCard(e, true); }).join('');
+
+      function measureAndCenter() {
+        if (track.children.length >= n * 2 + 1) {
+          var firstReal = track.children[n];
+          var firstRight = track.children[n * 2];
+          var w = firstRight.offsetLeft - firstReal.offsetLeft;
+          if (w > 0) {
+            track._setWidth = w;
+            track.scrollLeft = firstReal.offsetLeft;
+          }
+        }
+      }
+      measureAndCenter();
+
+      var settleTimer = null;
+      track.addEventListener('scroll', function () {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () { normalizeCarousel(track); }, 140);
+      }, { passive: true });
+    }
+  })();
+</script>
+{{ end }}

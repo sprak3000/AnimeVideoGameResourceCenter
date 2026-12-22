@@ -1,0 +1,12 @@
+{{- $raw := strings.TrimSpace (printf "%v" .) -}}
+{{- $months := dict "01" "Jan" "02" "Feb" "03" "Mar" "04" "Apr" "05" "May" "06" "Jun" "07" "Jul" "08" "Aug" "09" "Sep" "10" "Oct" "11" "Nov" "12" "Dec" -}}
+{{- $parts := split $raw "/" -}}
+{{- if eq (len $parts) 3 -}}
+  {{- $m := index $months (index $parts 0) | default (index $parts 0) -}}
+  {{- printf "%s %s %s" (index $parts 2) $m (index $parts 1) -}}
+{{- else if eq (len $parts) 2 -}}
+  {{- $m := index $months (index $parts 0) | default (index $parts 0) -}}
+  {{- printf "%s %s" (index $parts 1) $m -}}
+{{- else -}}
+  {{- $raw -}}
+{{- end -}}

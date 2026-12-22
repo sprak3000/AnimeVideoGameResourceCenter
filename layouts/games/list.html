@@ -1,0 +1,80 @@
+{{ define "main" }}
+{{- $games := .Pages.ByTitle -}}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <span>Games</span>
+</nav>
+
+<div class="page-header">
+  <h1>All Games ({{ len $games }})</h1>
+</div>
+
+<div class="pill-strip">
+  <input id="games-q" class="search-box" style="max-width:260px;" type="search" autocomplete="off" aria-label="Filter games by title or series" placeholder="Filter by title or series..." oninput="filterAllGames()" />
+  <select id="games-sys" class="search-box" style="max-width:210px;" autocomplete="off" aria-label="Filter by system" onchange="filterAllGames()">
+    <option value="">All Systems</option>
+    {{- range .Site.Taxonomies.platforms.Alphabetical }}
+    <option value="{{ .Page.Title }}">{{ .Page.Title }}</option>
+    {{- end }}
+  </select>
+  <select id="games-genre" class="search-box" style="max-width:200px;" autocomplete="off" aria-label="Filter by genre" onchange="filterAllGames()">
+    <option value="">All Genres</option>
+    {{- range .Site.Taxonomies.genres.Alphabetical }}
+    <option value="{{ .Page.Title }}">{{ .Page.Title }}</option>
+    {{- end }}
+  </select>
+  <span id="games-count" aria-live="polite" style="font-size:13px;color:#94a3b8;margin-left:auto;">Showing {{ len $games }} games</span>
+</div>
+
+<div class="gallery-grid" id="all-games-grid">
+  {{- range $games }}
+  <a class="tile"
+     data-title="{{ lower .Title }} {{ lower (.Params.series | default "") }} {{ lower (.Params.us_title | default "") }}"
+     data-sys="{{ .Params.system | default "" }}"
+     data-genres="{{ delimit (.Params.genres | default slice) "|" }}"
+     href="{{ .RelPermalink }}">
+    <div class="tile-media">
+      {{- if .Params.screenshot }}
+        <img class="screen px" src="{{ .Params.screenshot | relURL }}" alt="{{ .Title }}" loading="lazy" />
+      {{- else }}
+        <span class="tile-placeholder">No Screenshot</span>
+      {{- end }}
+    </div>
+    <div class="tile-body">
+      <div class="tile-title">{{ .Title }}</div>
+      <div class="tile-tags">
+        {{- with .Params.series }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
+        {{- with .Params.system }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
+        {{- with .Params.year }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
+      </div>
+    </div>
+  </a>
+  {{- end }}
+</div>
+
+<script>
+  function filterAllGames() {
+    var q = document.getElementById('games-q').value.trim().toLowerCase();
+    var sys = document.getElementById('games-sys').value;
+    var genre = document.getElementById('games-genre').value;
+    var shown = 0;
+    document.querySelectorAll('#all-games-grid .tile').forEach(function (t) {
+      var okQ = !q || t.getAttribute('data-title').indexOf(q) !== -1;
+      var okS = !sys || t.getAttribute('data-sys') === sys;
+      var okG = !genre || ('|' + t.getAttribute('data-genres') + '|').indexOf('|' + genre + '|') !== -1;
+      var show = okQ && okS && okG;
+      t.style.display = show ? 'flex' : 'none';
+      if (show) shown++;
+    });
+    document.getElementById('games-count').textContent = 'Showing ' + shown + ' games';
+  }
+  window.addEventListener('pageshow', function () {
+    document.getElementById('games-q').value = '';
+    document.getElementById('games-sys').value = '';
+    document.getElementById('games-genre').value = '';
+    filterAllGames();
+  });
+</script>
+{{ end }}

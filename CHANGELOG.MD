@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 7.0.0 - 2026 Dec 21
+* Updated site design.
+* Transitioned to hugo for static site generation.
+
 ### 6.0.4 - 2019 May 19
 ### Bug Fixes
 * Issue #10 - Fix link issues on series/32.php

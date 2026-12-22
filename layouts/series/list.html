@@ -1,0 +1,111 @@
+{{ define "main" }}
+{{- $allGames := where .Site.RegularPages "Section" "games" -}}
+{{- $series := .Pages.ByTitle -}}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <span>Series</span>
+</nav>
+
+{{- $letters := split "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "" -}}
+{{- $buckets := slice -}}
+{{- range $l := $letters -}}
+  {{- $items := slice -}}
+  {{- range $series -}}
+    {{- if eq (upper (substr .Title 0 1)) $l -}}
+      {{- $items = $items | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt (len $items) 0 -}}
+    {{- $buckets = $buckets | append (dict "key" $l "items" $items) -}}
+  {{- end -}}
+{{- end -}}
+{{- $numItems := slice -}}
+{{- range $series -}}
+  {{- if not (findRE "^[A-Za-z]" .Title) -}}
+    {{- $numItems = $numItems | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- if gt (len $numItems) 0 -}}
+  {{- $buckets = $buckets | append (dict "key" "#" "items" $numItems) -}}
+{{- end -}}
+
+<div class="page-header page-header-row">
+  <h1>Anime Series ({{ len $series }})</h1>
+  <input id="series-filter" class="search-box" style="max-width:260px;" type="search" autocomplete="off" aria-label="Filter series by name" placeholder="Filter series..." />
+</div>
+
+<div class="pill-strip" role="group" aria-label="Filter series by letter">
+  <button type="button" class="pill active" aria-pressed="true" onclick="filterSeriesLetter('', this)">All</button>
+  {{- range $b := $buckets }}
+  <button type="button" class="pill" aria-pressed="false" onclick="filterSeriesLetter('{{ $b.key }}', this)">{{ $b.key }}</button>
+  {{- end }}
+</div>
+
+{{- range $b := $buckets }}
+<section class="series-group" data-letter="{{ $b.key }}">
+  <div class="section-heading">
+    <h2><span class="cart-tag cart-tag-inline cart-tag-heading">{{ $b.key }} · {{ len $b.items }}</span></h2>
+  </div>
+  <div class="gallery-grid">
+    {{- range $b.items }}
+      {{- $sg := where $allGames "Params.series_slug" .Slug -}}
+      <a class="tile series-tile" data-title="{{ lower .Title }}" href="{{ .RelPermalink }}">
+        <div class="tile-media">
+          {{- if .Params.image }}
+            <img class="cover" src="{{ .Params.image | relURL }}" alt="{{ .Title }}" loading="lazy" />
+          {{- else }}
+            {{- $firstShot := index (where $sg "Params.screenshot" "!=" nil) 0 -}}
+            {{- if $firstShot }}
+              <img class="screen px" src="{{ $firstShot.Params.screenshot | relURL }}" alt="{{ .Title }}" loading="lazy" />
+            {{- else }}
+              <span class="tile-placeholder">{{ .Title }}</span>
+            {{- end }}
+          {{- end }}
+        </div>
+        <div class="tile-body">
+          <div class="tile-title-row">
+            <span class="tile-title">{{ .Title }}</span>
+            <span class="cart-tag cart-tag-inline">{{ len $sg }} {{ if eq (len $sg) 1 }}GAME{{ else }}GAMES{{ end }}</span>
+          </div>
+          <div class="tile-sub tile-sub-end"><span>Browse →</span></div>
+        </div>
+      </a>
+    {{- end }}
+  </div>
+</section>
+{{- end }}
+
+<script>
+  var activeSeriesLetter = '';
+  function applySeriesFilters() {
+    var q = document.getElementById('series-filter').value.trim().toLowerCase();
+    document.querySelectorAll('.series-group').forEach(function (sec) {
+      var letterMatch = !activeSeriesLetter || sec.getAttribute('data-letter') === activeSeriesLetter;
+      var visibleCount = 0;
+      sec.querySelectorAll('.series-tile').forEach(function (el) {
+        var show = letterMatch && (!q || el.getAttribute('data-title').indexOf(q) !== -1);
+        el.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
+      });
+      sec.style.display = visibleCount > 0 ? 'block' : 'none';
+    });
+  }
+  function filterSeriesLetter(letter, btn) {
+    activeSeriesLetter = letter;
+    btn.parentElement.querySelectorAll('.pill').forEach(function (p) {
+      p.classList.remove('active');
+      p.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    applySeriesFilters();
+  }
+  document.getElementById('series-filter').addEventListener('input', applySeriesFilters);
+  window.addEventListener('pageshow', function () {
+    document.getElementById('series-filter').value = '';
+    applySeriesFilters();
+  });
+</script>
+{{ end }}

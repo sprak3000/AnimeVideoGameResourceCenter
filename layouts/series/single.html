@@ -75,7 +75,6 @@
         {{- $g := .page -}}
         <a class="tile" href="{{ $g.RelPermalink }}">
           <div class="tile-media">
-            {{- with $g.Params.year }}<span class="cart-tag">{{ . }}</span>{{ end }}
             {{- if $g.Params.screenshot }}
               <img class="screen px" src="{{ $g.Params.screenshot | relURL }}" alt="{{ $g.Title }}" loading="lazy" />
             {{- else }}
@@ -84,9 +83,10 @@
           </div>
           <div class="tile-body">
             <div class="tile-title">{{ $g.Title }}</div>
-            <div class="tile-sub">
-              <span>{{ with $g.Params.companies }}{{ index . 0 }}{{ end }}</span>
-              <span>{{ with $g.Params.genres }}{{ index . 0 }}{{ end }}</span>
+            <div class="tile-tags">
+              {{- with $g.Params.companies }}<span class="cart-tag cart-tag-inline">{{ index . 0 }}</span>{{ end }}
+              {{- with $g.Params.genres }}<span class="cart-tag cart-tag-inline">{{ index . 0 }}</span>{{ end }}
+              {{- with $g.Params.year }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
             </div>
           </div>
         </a>

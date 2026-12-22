@@ -160,17 +160,20 @@
       if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
     }
   }
-  document.addEventListener('keydown', function (e) {
-    var lb = document.getElementById('shot-lightbox');
-    if (!lb || !lb.classList.contains('open')) return;
-    if (e.key === 'Escape') {
-      closeLightbox();
-    } else if (e.key === 'Tab') {
-      e.preventDefault();
-      var closeBtn = document.getElementById('shot-lightbox-close');
-      if (closeBtn) closeBtn.focus();
-    }
-  });
+  if (!window._avrcLbKey) {
+    window._avrcLbKey = true;
+    document.addEventListener('keydown', function (e) {
+      var lb = document.getElementById('shot-lightbox');
+      if (!lb || !lb.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        var closeBtn = document.getElementById('shot-lightbox-close');
+        if (closeBtn) closeBtn.focus();
+      }
+    });
+  }
 </script>
 {{- end }}
 {{ end }}

@@ -149,6 +149,81 @@
         }, { threshold: 0 });
         obs.observe(hero);
       }
+
+      /* Soft navigation between internal /avrc/ pages so browsers (especially Firefox)
+         never tear down the dark canvas and flash white between clicks. */
+      var basePrefix = new URL('{{ "" | relURL }}', window.location.origin).pathname;
+      var navSeq = 0;
+
+      function isSoftNavLink(a) {
+        if (!a || a.target || a.hasAttribute('download')) return false;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0) return false;
+        var url;
+        try { url = new URL(a.href, window.location.origin); } catch (_) { return false; }
+        if (url.origin !== window.location.origin) return false;
+        if (url.pathname.indexOf(basePrefix) !== 0) return false;
+        if (/\.(?:rm|mov|txt|gif|jpe?g|png|webp|svg|pdf|zip|json|xml)$/i.test(url.pathname)) return false;
+        return true;
+      }
+
+      function softNavigate(href, push) {
+        var seq = ++navSeq;
+        box.classList.remove('open');
+        fetch(href, { credentials: 'same-origin' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function (html) {
+            if (seq !== navSeq) return;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var newMain = doc.getElementById('main-content');
+            var curMain = document.getElementById('main-content');
+            if (!newMain || !curMain) { window.location.href = href; return; }
+
+            document.title = doc.title;
+            var newNav = doc.querySelector('.main-nav');
+            var curNav = document.querySelector('.main-nav');
+            if (newNav && curNav) curNav.innerHTML = newNav.innerHTML;
+
+            var newHeroTitle = doc.querySelector('.hero-title-link');
+            var curHeroTitle = document.querySelector('.hero-title-link');
+            if (newHeroTitle && curHeroTitle) curHeroTitle.innerHTML = newHeroTitle.innerHTML;
+
+            curMain.innerHTML = newMain.innerHTML;
+            curMain.querySelectorAll('script').forEach(function (oldS) {
+              if (oldS.type && oldS.type !== 'text/javascript') return;
+              var s = document.createElement('script');
+              s.textContent = oldS.textContent;
+              oldS.parentNode.replaceChild(s, oldS);
+            });
+
+            if (push) history.pushState({ avrc: true }, '', href);
+            var url = new URL(href, window.location.origin);
+            if (url.hash) {
+              var target = document.getElementById(url.hash.slice(1));
+              if (target) { target.scrollIntoView(); return; }
+            }
+            window.scrollTo(0, 0);
+          })
+          .catch(function () {
+            window.location.href = href;
+          });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest('a');
+        if (!isSoftNavLink(a)) return;
+        if (a.href === window.location.href) { e.preventDefault(); window.scrollTo(0, 0); return; }
+        e.preventDefault();
+        softNavigate(a.href, true);
+      });
+
+      window.addEventListener('popstate', function () {
+        softNavigate(window.location.href, false);
+      });
     })();
   </script>
 </body>

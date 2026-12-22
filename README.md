@@ -2,7 +2,7 @@
 
 This is the source code for the [Anime Video Game Resource Center](https://www.lupinencyclopedia.com/avrc/). You can
 fork it, build it with [Hugo](https://gohugo.io/), and host a complete reproduction of the site. The site is distributed
-via the [MIT license](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/master/LICENSE). If you do host
+via the [MIT license](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/main/LICENSE). If you do host
 your own version, please acknowledge this repository as the original source.
 
 ## Getting Started
@@ -136,7 +136,7 @@ some way still to play them, but no efforts on my part have been made to do so.
 
 ## Contributing
 
-* [Getting Started](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/master/CONTRIBUTING.md)
-* [Bug Reports](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/master/CONTRIBUTING.md#bug-reports)
-* [Feature Requests](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/master/CONTRIBUTING.md#feature-requests)
-* [Pull Requests](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/master/CONTRIBUTING.md#pull-requests)
+* [Getting Started](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/main/CONTRIBUTING.md)
+* [Bug Reports](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/main/CONTRIBUTING.md#bug-reports)
+* [Feature Requests](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/main/CONTRIBUTING.md#feature-requests)
+* [Pull Requests](https://github.com/sprak3000/AnimeVideoGameResourceCenter/blob/main/CONTRIBUTING.md#pull-requests)

@@ -1,0 +1,42 @@
+{{ define "main" }}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <span>{{ .Title }}</span>
+</nav>
+
+<div class="page-header">
+  <h1>{{ .Title }}</h1>
+  <p class="lead">{{ len .Pages }} {{ if eq (len .Pages) 1 }}entry{{ else }}entries{{ end }}</p>
+</div>
+
+{{- if eq .Kind "taxonomy" }}
+<div class="pill-strip">
+  {{- range .Data.Terms.ByCount }}
+  <a class="pill" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} · {{ .Count }}</a>
+  {{- end }}
+</div>
+{{- else }}
+<div class="gallery-grid">
+  {{- range .Pages.ByTitle }}
+  <a class="tile" href="{{ .RelPermalink }}">
+    <div class="tile-media">
+      {{- with .Params.system }}<span class="cart-tag">{{ . }}</span>{{ end }}
+      {{- if .Params.screenshot }}
+        <img class="screen px" src="{{ .Params.screenshot | relURL }}" alt="{{ .Title }}" loading="lazy" />
+      {{- else }}
+        <span class="tile-placeholder">No Screenshot</span>
+      {{- end }}
+    </div>
+    <div class="tile-body">
+      <div class="tile-title">{{ .Title }}</div>
+      <div class="tile-sub">
+        <span>{{ .Params.series }}</span>
+        <span>{{ with .Params.year }}{{ . }}{{ end }}</span>
+      </div>
+    </div>
+  </a>
+  {{- end }}
+</div>
+{{- end }}
+{{ end }}

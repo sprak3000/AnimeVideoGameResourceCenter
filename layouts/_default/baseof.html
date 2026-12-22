@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}</title>
+  {{- $css := resources.Get "css/avrc.css" | resources.Minify -}}
+  <style>@view-transition{navigation:auto;}{{ $css.Content | safeCSS }}</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {{- $allGames := where .Site.RegularPages "Section" "games" -}}
+  {{- $allSeries := where .Site.RegularPages "Section" "series" -}}
+  {{- $heroShots := slice
+    "images/games/arcadeGundam.gif"
+    "images/games/arcadeSailormoon.gif"
+    "images/games/nesShenRon.gif"
+    "images/games/arcadeMacross.gif"
+    "images/games/snesLupin2.gif"
+    "images/games/pceDoraemon.gif"
+    "images/games/arcadeUltraman.gif"
+    "images/games/snesGundamWing.gif"
+  -}}
+
+  <div class="site-hero-wrap" id="site-hero" role="region" aria-label="Site banner">
+    <div class="site-hero-inner">
+      <div class="hero-collage">
+        <div class="hero-collage-grid" aria-hidden="true">
+          {{- range $heroShots }}
+          <img class="px" src="{{ . | relURL }}" alt="" />
+          {{- end }}
+        </div>
+        <div class="hero-collage-scrim" aria-hidden="true"></div>
+        <div class="hero-collage-content">
+          <a class="hero-title-link" href="{{ "" | relURL }}">
+            {{- if .IsHome }}
+            <h1 class="hero-site-title"><span>Anime Video Game</span> Resource Center</h1>
+            {{- else }}
+            <div class="hero-site-title"><span>Anime Video Game</span> Resource Center</div>
+            {{- end }}
+          </a>
+          <p class="lead">An archive of retro anime-based video games</p>
+          <div class="hero-stat-pills">
+            <a class="cart-tag cart-tag-inline" href="{{ "games/" | relURL }}">{{ len $allGames }} GAMES</a>
+            <a class="cart-tag cart-tag-inline" href="{{ "series/" | relURL }}">{{ len $allSeries }} SERIES</a>
+            <a class="cart-tag cart-tag-inline" href="{{ "systems/" | relURL }}">{{ len .Site.Taxonomies.platforms }} SYSTEMS</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar" id="site-topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="brand-link brand-sticky" href="{{ "" | relURL }}">
+          <span class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#052e16" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1" fill="#052e16"/><circle cx="18" cy="13" r="1" fill="#052e16"/></svg>
+          </span>
+          <span class="brand-text">
+            <strong>AVRC</strong>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="Primary">
+          <a href="{{ "" | relURL }}" class="nav-home{{ if .IsHome }} active{{ end }}"{{ if .IsHome }} aria-current="page"{{ end }} aria-label="Home" title="Home">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+          </a>
+          <a href="{{ "series/" | relURL }}" {{ if eq .Section "series" }}class="active" aria-current="page"{{ end }}>Series</a>
+          <a href="{{ "games/" | relURL }}" {{ if eq .Section "games" }}class="active" aria-current="page"{{ end }}>Games</a>
+          <a href="{{ "systems/" | relURL }}" {{ if or (eq .Section "systems") (eq .Data.Plural "platforms") }}class="active" aria-current="page"{{ end }}>Systems</a>
+          <a href="{{ "faq/" | relURL }}" {{ if eq .RelPermalink ("faq/" | relURL) }}class="active" aria-current="page"{{ end }}>FAQ</a>
+          <a href="{{ "thanks/" | relURL }}" {{ if eq .RelPermalink ("thanks/" | relURL) }}class="active" aria-current="page"{{ end }}>Thanks</a>
+        </nav>
+      </div>
+      <div class="search-wrap">
+        <input id="avrc-search" class="search-box" type="search" aria-label="Search games and series" placeholder="Search 296 games &amp; 80 series..." autocomplete="off" />
+        <div id="avrc-search-results" class="search-results" role="region" aria-live="polite"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="main-content">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer class="site-footer">
+    Anime Video Game Resource Center &copy; {{ now.Year }} by <a href="mailto:sprak@lupinencyclopedia.com">Luis A. Cruz</a>
+  </footer>
+
+  <script>
+    (function () {
+      var input = document.getElementById('avrc-search');
+      var box = document.getElementById('avrc-search-results');
+      var indexData = null;
+
+      function loadIndex() {
+        if (indexData) return Promise.resolve(indexData);
+        return fetch('{{ "index.json" | relURL }}')
+          .then(function (r) { return r.json(); })
+          .then(function (data) { indexData = data; return data; });
+      }
+
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        if (q.length < 2) {
+          box.classList.remove('open');
+          box.innerHTML = '';
+          return;
+        }
+        loadIndex().then(function (items) {
+          var matches = items.filter(function (it) {
+            return it.title.toLowerCase().indexOf(q) !== -1 ||
+                   (it.series && it.series.toLowerCase().indexOf(q) !== -1) ||
+                   (it.system && it.system.toLowerCase().indexOf(q) !== -1) ||
+                   (it.us_title && it.us_title.toLowerCase().indexOf(q) !== -1);
+          }).slice(0, 12);
+
+          if (!matches.length) {
+            box.innerHTML = '<div class="search-item"><span>No matches found</span></div>';
+          } else {
+            box.innerHTML = matches.map(function (m) {
+              var tag = m.type === 'series' ? 'SERIES' : (m.system || 'GAME');
+              return '<a class="search-item" href="' + m.url + '"><span>' + m.title + '</span><span class="search-item-meta">' + tag + '</span></a>';
+            }).join('');
+          }
+          box.classList.add('open');
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.search-wrap')) {
+          box.classList.remove('open');
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && box.classList.contains('open')) {
+          box.classList.remove('open');
+          input.focus();
+        }
+      });
+
+      var hero = document.getElementById('site-hero');
+      var topbar = document.getElementById('site-topbar');
+      if (hero && topbar && 'IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          topbar.classList.toggle('is-stuck', !entries[0].isIntersecting);
+        }, { threshold: 0 });
+        obs.observe(hero);
+      }
+
+      /* Soft navigation between internal /avrc/ pages so browsers (especially Firefox)
+         never tear down the dark canvas and flash white between clicks. */
+      var basePrefix = new URL('{{ "" | relURL }}', window.location.origin).pathname;
+      var navSeq = 0;
+
+      function isSoftNavLink(a) {
+        if (!a || a.target || a.hasAttribute('download')) return false;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0) return false;
+        var url;
+        try { url = new URL(a.href, window.location.origin); } catch (_) { return false; }
+        if (url.origin !== window.location.origin) return false;
+        if (url.pathname.indexOf(basePrefix) !== 0) return false;
+        if (/\.(?:rm|mov|txt|gif|jpe?g|png|webp|svg|pdf|zip|json|xml)$/i.test(url.pathname)) return false;
+        return true;
+      }
+
+      function softNavigate(href, push) {
+        var seq = ++navSeq;
+        box.classList.remove('open');
+        fetch(href, { credentials: 'same-origin' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function (html) {
+            if (seq !== navSeq) return;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var newMain = doc.getElementById('main-content');
+            var curMain = document.getElementById('main-content');
+            if (!newMain || !curMain) { window.location.href = href; return; }
+
+            document.title = doc.title;
+            var newNav = doc.querySelector('.main-nav');
+            var curNav = document.querySelector('.main-nav');
+            if (newNav && curNav) curNav.innerHTML = newNav.innerHTML;
+
+            var newHeroTitle = doc.querySelector('.hero-title-link');
+            var curHeroTitle = document.querySelector('.hero-title-link');
+            if (newHeroTitle && curHeroTitle) curHeroTitle.innerHTML = newHeroTitle.innerHTML;
+
+            curMain.innerHTML = newMain.innerHTML;
+            curMain.querySelectorAll('script').forEach(function (oldS) {
+              if (oldS.type && oldS.type !== 'text/javascript') return;
+              var s = document.createElement('script');
+              s.textContent = oldS.textContent;
+              oldS.parentNode.replaceChild(s, oldS);
+            });
+
+            if (push) history.pushState({ avrc: true }, '', href);
+            var url = new URL(href, window.location.origin);
+            if (url.hash) {
+              var target = document.getElementById(url.hash.slice(1));
+              if (target) { target.scrollIntoView(); return; }
+            }
+            window.scrollTo(0, 0);
+          })
+          .catch(function () {
+            window.location.href = href;
+          });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest('a');
+        if (!isSoftNavLink(a)) return;
+        if (a.href === window.location.href) { e.preventDefault(); window.scrollTo(0, 0); return; }
+        e.preventDefault();
+        softNavigate(a.href, true);
+      });
+
+      window.addEventListener('popstate', function () {
+        softNavigate(window.location.href, false);
+      });
+    })();
+  </script>
+</body>
+</html>

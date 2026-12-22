@@ -1,0 +1,8 @@
+{{- $items := slice -}}
+{{- range where .Site.RegularPages "Section" "series" -}}
+  {{- $items = $items | append (dict "type" "series" "title" .Title "url" .RelPermalink) -}}
+{{- end -}}
+{{- range where .Site.RegularPages "Section" "games" -}}
+  {{- $items = $items | append (dict "type" "game" "title" .Title "url" .RelPermalink "series" (.Params.series | default "") "system" (.Params.system | default "") "us_title" (.Params.us_title | default "")) -}}
+{{- end -}}
+{{- $items | jsonify -}}

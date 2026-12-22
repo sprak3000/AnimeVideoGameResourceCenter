@@ -1,0 +1,16 @@
+baseURL = "https://www.lupinencyclopedia.com/avrc/"
+locale = "en-us"
+title = "Anime Video Game Resource Center"
+
+[taxonomies]
+  platform = "platforms"
+  genre = "genres"
+  company = "companies"
+
+[outputs]
+  home = ["HTML", "JSON"]
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true

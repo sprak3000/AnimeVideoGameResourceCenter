@@ -1,0 +1,15 @@
+{{ define "main" }}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <span>{{ .Title }}</span>
+</nav>
+
+<div class="page-header">
+  <h1>{{ .Title }}</h1>
+</div>
+
+<div class="panel">
+  {{ .Content }}
+</div>
+{{ end }}

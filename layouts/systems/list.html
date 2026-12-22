@@ -1,0 +1,56 @@
+{{ define "main" }}
+{{- $orderMap := hugo.Data.system_order -}}
+{{- $sysGuides := where .Site.RegularPages "Section" "systems" -}}
+
+{{- /* Build launch-ordered list of all 20 platforms */ -}}
+{{- $platEntries := slice -}}
+{{- range .Site.Taxonomies.platforms -}}
+  {{- $name := .Page.Title -}}
+  {{- $ord := index $orderMap $name | default 999999 -}}
+  {{- $platEntries = $platEntries | append (dict "name" $name "order" $ord "count" .Count "page" .Page) -}}
+{{- end -}}
+{{- $sortedPlats := sort $platEntries "order" "asc" -}}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <span>Systems</span>
+</nav>
+
+<div class="page-header">
+  <h1>Systems ({{ len $sortedPlats }})</h1>
+</div>
+
+<div class="gallery-grid">
+  {{- range $p := $sortedPlats }}
+    {{- $matchedNotes := slice -}}
+    {{- $hasOverview := false -}}
+    {{- range $sysGuides -}}
+      {{- if or (eq .Params.platform_match $p.name) (eq .Title $p.name) -}}
+        {{- $matchedNotes = $matchedNotes | append . -}}
+        {{- if or (eq .Slug "msx") (eq .Slug "sufami-turbo") -}}
+          {{- $hasOverview = true -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    <a class="tile" href="{{ $p.page.RelPermalink }}">
+      <div class="tile-body" style="padding:18px;">
+        <div class="tile-title-row">
+          <span class="tile-title" style="font-size:16px;">{{ $p.name }}</span>
+          <span class="cart-tag cart-tag-inline">{{ $p.count }} {{ if eq $p.count 1 }}GAME{{ else }}GAMES{{ end }}</span>
+        </div>
+        <div class="tile-sub" style="margin-top:10px;align-items:center;">
+          <span>
+            {{- if $hasOverview -}}
+              <span style="color:#fde68a;">Hardware Overview</span>
+            {{- else if gt (len $matchedNotes) 0 -}}
+              <span style="color:#7dd3fc;">Region Lockout Notes</span>
+            {{- end -}}
+          </span>
+          <span>Browse →</span>
+        </div>
+      </div>
+    </a>
+  {{- end }}
+</div>
+{{ end }}

@@ -1,0 +1,68 @@
+{{ define "main" }}
+{{- $sysName := .Title -}}
+{{- $sysGuides := where .Site.RegularPages "Section" "systems" -}}
+{{- $matchedNotes := slice -}}
+{{- $hasOverview := false -}}
+{{- range $sysGuides -}}
+  {{- if or (eq .Params.platform_match $sysName) (eq .Title $sysName) -}}
+    {{- $matchedNotes = $matchedNotes | append . -}}
+    {{- if or (eq .Slug "msx") (eq .Slug "sufami-turbo") -}}
+      {{- $hasOverview = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $keyed := slice -}}
+{{- range .Pages -}}
+  {{- $yr := .Params.year | default 9999 -}}
+  {{- $key := printf "%04d|%s" $yr (lower .Title) -}}
+  {{- $keyed = $keyed | append (dict "key" $key "page" .) -}}
+{{- end -}}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ "" | relURL }}">Home</a>
+  <span>/</span>
+  <a href="{{ "systems/" | relURL }}">Systems</a>
+  <span>/</span>
+  <span>{{ $sysName }}</span>
+</nav>
+
+<div class="page-header page-header-row">
+  <h1>{{ $sysName }}</h1>
+  <span class="cart-tag cart-tag-inline cart-tag-heading">{{ len .Pages }} {{ if eq (len .Pages) 1 }}GAME{{ else }}GAMES{{ end }}</span>
+</div>
+
+{{- if gt (len $matchedNotes) 0 }}
+<div class="panel" style="margin-bottom:26px;">
+  <h2>{{ if $hasOverview }}Hardware Overview{{ else }}Region Lockout Notes{{ end }}</h2>
+  {{- range $idx, $note := $matchedNotes }}
+    {{- if gt (len $matchedNotes) 1 }}
+      <h3 style="margin:{{ if gt $idx 0 }}18px{{ else }}0{{ end }} 0 8px;font-size:16px;color:#e2e8f0;">{{ $note.Title }}</h3>
+    {{- end }}
+    {{ $note.Content }}
+  {{- end }}
+</div>
+{{- end }}
+
+<div class="gallery-grid">
+  {{- range sort $keyed "key" "asc" }}
+    {{- $g := .page -}}
+    <a class="tile" href="{{ $g.RelPermalink }}">
+      <div class="tile-media">
+        {{- if $g.Params.screenshot }}
+          <img class="screen px" src="{{ $g.Params.screenshot | relURL }}" alt="{{ $g.Title }}" loading="lazy" />
+        {{- else }}
+          <span class="tile-placeholder">No Screenshot</span>
+        {{- end }}
+      </div>
+      <div class="tile-body">
+        <div class="tile-title">{{ $g.Title }}</div>
+        <div class="tile-tags">
+          {{- with $g.Params.series }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
+          {{- with $g.Params.year }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
+        </div>
+      </div>
+    </a>
+  {{- end }}
+</div>
+{{ end }}

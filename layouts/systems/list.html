@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- $orderMap := .Site.Data.system_order -}}
+{{- $orderMap := hugo.Data.system_order -}}
 {{- $sysGuides := where .Site.RegularPages "Section" "systems" -}}
 
 {{- /* Build launch-ordered list of all 20 platforms */ -}}

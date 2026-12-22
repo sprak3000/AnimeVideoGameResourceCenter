@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{- $allGames := where .Site.RegularPages "Section" "games" -}}
 {{- $rawGames := where $allGames "Params.series_slug" .Slug -}}
-{{- $orderMap := .Site.Data.system_order -}}
+{{- $orderMap := hugo.Data.system_order -}}
 
 {{- /* Build sortable list of systems present in this series */ -}}
 {{- $sysEntries := slice -}}

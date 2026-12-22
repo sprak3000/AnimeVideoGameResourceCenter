@@ -9,7 +9,7 @@ your own version, please acknowledge this repository as the original source.
 
 ### Prerequisites
 
-Install [Hugo](https://gohugo.io/installation/) (v0.145.0+ recommended). For example, on macOS with Homebrew:
+Install [Hugo](https://gohugo.io/installation/) (v0.158.0+ recommended). For example, on macOS with Homebrew:
 
 ```bash
 brew install hugo

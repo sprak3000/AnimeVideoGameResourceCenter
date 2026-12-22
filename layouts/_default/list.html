@@ -21,7 +21,6 @@
   {{- range .Pages.ByTitle }}
   <a class="tile" href="{{ .RelPermalink }}">
     <div class="tile-media">
-      {{- with .Params.system }}<span class="cart-tag">{{ . }}</span>{{ end }}
       {{- if .Params.screenshot }}
         <img class="screen px" src="{{ .Params.screenshot | relURL }}" alt="{{ .Title }}" loading="lazy" />
       {{- else }}
@@ -30,9 +29,10 @@
     </div>
     <div class="tile-body">
       <div class="tile-title">{{ .Title }}</div>
-      <div class="tile-sub">
-        <span>{{ .Params.series }}</span>
-        <span>{{ with .Params.year }}{{ . }}{{ end }}</span>
+      <div class="tile-tags">
+        {{- with .Params.series }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
+        {{- with .Params.system }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
+        {{- with .Params.year }}<span class="cart-tag cart-tag-inline">{{ . }}</span>{{ end }}
       </div>
     </div>
   </a>
